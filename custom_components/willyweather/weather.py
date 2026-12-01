@@ -273,10 +273,7 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
                     if dt.tzinfo is None:
                         tz = dt_util.get_time_zone(self.hass.config.time_zone)
                         if tz:
-                            try:
-                                dt = tz.localize(dt)
-                            except AttributeError:
-                                dt = dt.replace(tzinfo=tz)
+                            dt = dt.replace(tzinfo=tz)
                     
                 except ValueError:
                     continue
@@ -311,10 +308,7 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
                                 if sunrise_dt.tzinfo is None:
                                     tz = dt_util.get_time_zone(self.hass.config.time_zone)
                                     if tz:
-                                        try:
-                                            sunrise_dt = tz.localize(sunrise_dt)
-                                        except AttributeError:
-                                            sunrise_dt = sunrise_dt.replace(tzinfo=tz)
+                                        sunrise_dt = sunrise_dt.replace(tzinfo=tz)
                                 forecast_dict["sunrise"] = sunrise_dt.isoformat()
                         
                         # Handle sunset
@@ -325,10 +319,7 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
                                 if sunset_dt.tzinfo is None:
                                     tz = dt_util.get_time_zone(self.hass.config.time_zone)
                                     if tz:
-                                        try:
-                                            sunset_dt = tz.localize(sunset_dt)
-                                        except AttributeError:
-                                            sunset_dt = sunset_dt.replace(tzinfo=tz)
+                                        sunset_dt = sunset_dt.replace(tzinfo=tz)
                                 forecast_dict["sunset"] = sunset_dt.isoformat()
 
                 # Add moon phase
@@ -352,10 +343,7 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
                                     if tide_dt.tzinfo is None:
                                         tz = dt_util.get_time_zone(self.hass.config.time_zone)
                                         if tz:
-                                            try:
-                                                tide_dt = tz.localize(tide_dt)
-                                            except AttributeError:
-                                                tide_dt = tide_dt.replace(tzinfo=tz)
+                                            tide_dt = tide_dt.replace(tzinfo=tz)
                                     
                                     if tide_entry.get("type") == "high":
                                         forecast_dict["high_tide_time"] = tide_dt.isoformat()
@@ -442,10 +430,7 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
                         if dt.tzinfo is None:
                             tz = dt_util.get_time_zone(self.hass.config.time_zone)
                             if tz:
-                                try:
-                                    dt = tz.localize(dt)
-                                except AttributeError:
-                                    dt = dt.replace(tzinfo=tz)
+                                dt = dt.replace(tzinfo=tz)
                         
                     except ValueError:
                         continue
@@ -473,10 +458,7 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
                                         if precis_time.tzinfo is None:
                                             tz = dt_util.get_time_zone(self.hass.config.time_zone)
                                             if tz:
-                                                try:
-                                                    precis_time = tz.localize(precis_time)
-                                                except AttributeError:
-                                                    precis_time = precis_time.replace(tzinfo=tz)
+                                                precis_time = precis_time.replace(tzinfo=tz)
                                         
                                         time_diff = abs((dt - precis_time).total_seconds())
                                         
@@ -524,10 +506,7 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
                                 if rain_time.tzinfo is None:
                                     tz = dt_util.get_time_zone(self.hass.config.time_zone)
                                     if tz:
-                                        try:
-                                            rain_time = tz.localize(rain_time)
-                                        except AttributeError:
-                                            rain_time = rain_time.replace(tzinfo=tz)
+                                        rain_time = rain_time.replace(tzinfo=tz)
                                 time_diff = abs((dt - rain_time).total_seconds())
                                 if time_diff <= 10800:  # 3 hours in seconds
                                     if closest_rain_diff is None or time_diff < closest_rain_diff:
