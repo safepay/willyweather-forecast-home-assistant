@@ -403,10 +403,7 @@ class WillyWeatherSunMoonSensor(CoordinatorEntity, SensorEntity):
                             if dt.tzinfo is None:
                                 tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
                                 if tz:
-                                    try:
-                                        dt = tz.localize(dt)
-                                    except AttributeError:
-                                        dt = dt.replace(tzinfo=tz)
+                                    dt = dt.replace(tzinfo=tz)
                             
                             # Return first future occurrence
                             if dt > now:
@@ -444,10 +441,7 @@ class WillyWeatherSunMoonSensor(CoordinatorEntity, SensorEntity):
                             if dt.tzinfo is None:
                                 tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
                                 if tz:
-                                    try:
-                                        dt = tz.localize(dt)
-                                    except AttributeError:
-                                        dt = dt.replace(tzinfo=tz)
+                                    dt = dt.replace(tzinfo=tz)
                             
                             # Return first future occurrence
                             if dt > now:
@@ -546,10 +540,7 @@ class WillyWeatherTideSensor(CoordinatorEntity, SensorEntity):
                                     if dt.tzinfo is None:
                                         tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
                                         if tz:
-                                            try:
-                                                dt = tz.localize(dt)
-                                            except AttributeError:
-                                                dt = dt.replace(tzinfo=tz)
+                                            dt = dt.replace(tzinfo=tz)
                                     
                                     # Return first future high tide
                                     if dt > now:
@@ -565,10 +556,7 @@ class WillyWeatherTideSensor(CoordinatorEntity, SensorEntity):
                                     if dt.tzinfo is None:
                                         tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
                                         if tz:
-                                            try:
-                                                dt = tz.localize(dt)
-                                            except AttributeError:
-                                                dt = dt.replace(tzinfo=tz)
+                                            dt = dt.replace(tzinfo=tz)
                                     
                                     # Return first future low tide
                                     if dt > now:
@@ -584,10 +572,7 @@ class WillyWeatherTideSensor(CoordinatorEntity, SensorEntity):
                                     if dt.tzinfo is None:
                                         tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
                                         if tz:
-                                            try:
-                                                dt = tz.localize(dt)
-                                            except AttributeError:
-                                                dt = dt.replace(tzinfo=tz)
+                                            dt = dt.replace(tzinfo=tz)
                                     
                                     # Return height of first future high tide
                                     if dt > now:
@@ -603,10 +588,7 @@ class WillyWeatherTideSensor(CoordinatorEntity, SensorEntity):
                                     if dt.tzinfo is None:
                                         tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
                                         if tz:
-                                            try:
-                                                dt = tz.localize(dt)
-                                            except AttributeError:
-                                                dt = dt.replace(tzinfo=tz)
+                                            dt = dt.replace(tzinfo=tz)
                                     
                                     # Return height of first future low tide
                                     if dt > now:
@@ -693,10 +675,7 @@ class WillyWeatherUVSensor(CoordinatorEntity, SensorEntity):
                 if entry_time.tzinfo is None:
                     tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
                     if tz:
-                        try:
-                            entry_time = tz.localize(entry_time)
-                        except AttributeError:
-                            entry_time = entry_time.replace(tzinfo=tz)
+                        entry_time = entry_time.replace(tzinfo=tz)
 
                 # Check if this entry matches the current hour
                 if entry_time.replace(minute=0, second=0, microsecond=0) == current_hour:
@@ -806,10 +785,7 @@ class WillyWeatherWindForecastSensor(CoordinatorEntity, SensorEntity):
                 if entry_time.tzinfo is None:
                     tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
                     if tz:
-                        try:
-                            entry_time = tz.localize(entry_time)
-                        except AttributeError:
-                            entry_time = entry_time.replace(tzinfo=tz)
+                        entry_time = entry_time.replace(tzinfo=tz)
 
                 # Check if this entry matches the current hour
                 if entry_time.replace(minute=0, second=0, microsecond=0) == current_hour:
@@ -925,10 +901,7 @@ class WillyWeatherSwellSensor(CoordinatorEntity, SensorEntity):
                 if entry_time.tzinfo is None:
                     tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
                     if tz:
-                        try:
-                            entry_time = tz.localize(entry_time)
-                        except AttributeError:
-                            entry_time = entry_time.replace(tzinfo=tz)
+                        entry_time = entry_time.replace(tzinfo=tz)
 
                 # Check if this entry matches the current hour
                 if entry_time.replace(minute=0, second=0, microsecond=0) == current_hour:
