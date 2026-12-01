@@ -8,6 +8,8 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from homeassistant.components.weather import (
+    ATTR_CONDITION_CLEAR_NIGHT,
+    ATTR_CONDITION_SUNNY,
     Forecast,
     SingleCoordinatorWeatherEntity,
     WeatherEntityFeature,
@@ -22,6 +24,8 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_track_sunrise, async_track_sunset
+from homeassistant.helpers.sun import is_up
 
 from .const import (
     ATTRIBUTION,
@@ -111,6 +115,34 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
             sw_version=VERSION,
         )
 
+    async def async_added_to_hass(self) -> None:
+        """Register sun transition listeners for prompt day/night swaps."""
+        await super().async_added_to_hass()
+        # WillyWeather only gives us a precisCode, never a day/night flag, so the
+        # sunny <-> clear-night swap is derived from the sun's position. Re-render
+        # at the actual sunrise/sunset so the swap is immediate rather than
+        # lagging up to a poll interval (30-60 min) behind.
+        self.async_on_remove(
+            async_track_sunrise(self.hass, self.async_write_ha_state)
+        )
+        self.async_on_remove(
+            async_track_sunset(self.hass, self.async_write_ha_state)
+        )
+
+    def _map_condition(
+        self, precis_code: str | None, point_in_time: datetime | None = None
+    ) -> str:
+        """Map a WillyWeather precisCode to a Home Assistant condition.
+
+        WillyWeather reports "fine" day and night alike, so flip the resulting
+        "sunny" to "clear-night" whenever the sun is down (at ``point_in_time``,
+        or now when omitted) to avoid showing a sun at night.
+        """
+        condition = CONDITION_MAP.get(precis_code, "unknown")
+        if condition == ATTR_CONDITION_SUNNY and not is_up(self.hass, point_in_time):
+            return ATTR_CONDITION_CLEAR_NIGHT
+        return condition
+
     @property
     def condition(self) -> str | None:
         """Return the current condition."""
@@ -123,7 +155,7 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
 
             if weather_days and weather_days[0].get("entries"):
                 precis_code = weather_days[0]["entries"][0].get("precisCode")
-                return CONDITION_MAP.get(precis_code, "unknown")
+                return self._map_condition(precis_code)
         except (KeyError, IndexError, TypeError):
             pass
 
@@ -471,7 +503,7 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
                             if closest_precis:
                                 precis_code = closest_precis.get("precisCode")
                                 if precis_code:
-                                    forecast_dict["condition"] = CONDITION_MAP.get(precis_code, "unknown")
+                                    forecast_dict["condition"] = self._map_condition(precis_code, dt)
                                     condition_found = True
                                     _LOGGER.debug("Found condition for %s: %s (from precis)", date_string, precis_code)
                     
