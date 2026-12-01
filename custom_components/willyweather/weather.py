@@ -401,12 +401,15 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
             temperature_data = forecasts.get("temperature", {})
             precis_data = forecasts.get("precis", {})  # Changed from weather to precis
             wind_data = forecasts.get("wind", {})
-            rainfall_data = forecasts.get("rainfall", {})
-            
+            # Hourly rain uses the sub-daily rainfallprobability forecast. The plain
+            # rainfall forecast is a once-a-day summary, so it only lines up with the
+            # midnight hour and leaves every other hour without a probability.
+            rainfall_prob_data = forecasts.get("rainfallprobability", {})
+
             temperature_days = temperature_data.get("days", [])
             precis_days = precis_data.get("days", [])  # Changed from weather_days
             wind_days = wind_data.get("days", [])
-            rainfall_days = rainfall_data.get("days", [])
+            rainfall_prob_days = rainfall_prob_data.get("days", [])
             
             uv_enabled = self._entry.options.get(CONF_INCLUDE_UV, False)
             uv_days = forecasts.get("uv", {}).get("days", []) if uv_enabled else []
@@ -503,14 +506,35 @@ class WillyWeatherEntity(SingleCoordinatorWeatherEntity):
                                     forecast_dict["wind_bearing"] = wind_entry.get("direction")
                                     break
 
-                    # Add rainfall data
-                    if day_idx < len(rainfall_days):
-                        rainfall_day = rainfall_days[day_idx]
-                        if rainfall_day.get("entries"):
-                            for rainfall_entry in rainfall_day["entries"]:
-                                if rainfall_entry.get("dateTime") == date_string:
-                                    forecast_dict["precipitation_probability"] = rainfall_entry.get("probability")
-                                    break
+                    # Add rainfall probability. The rainfallprobability entries are
+                    # periodic (e.g. every 3 hours) and not aligned to the hour, so
+                    # match the closest one within a window rather than exactly.
+                    if day_idx < len(rainfall_prob_days):
+                        rain_day = rainfall_prob_days[day_idx]
+                        if rain_day.get("entries"):
+                            closest_rain = None
+                            closest_rain_diff = None
+                            for rain_entry in rain_day["entries"]:
+                                rain_time_str = rain_entry.get("dateTime")
+                                if not rain_time_str:
+                                    continue
+                                rain_time = dt_util.parse_datetime(rain_time_str)
+                                if not rain_time:
+                                    continue
+                                if rain_time.tzinfo is None:
+                                    tz = dt_util.get_time_zone(self.hass.config.time_zone)
+                                    if tz:
+                                        try:
+                                            rain_time = tz.localize(rain_time)
+                                        except AttributeError:
+                                            rain_time = rain_time.replace(tzinfo=tz)
+                                time_diff = abs((dt - rain_time).total_seconds())
+                                if time_diff <= 10800:  # 3 hours in seconds
+                                    if closest_rain_diff is None or time_diff < closest_rain_diff:
+                                        closest_rain_diff = time_diff
+                                        closest_rain = rain_entry
+                            if closest_rain is not None:
+                                forecast_dict["precipitation_probability"] = closest_rain.get("probability")
 
                     # Add UV index if enabled
                     if uv_enabled and day_idx < len(uv_days):
