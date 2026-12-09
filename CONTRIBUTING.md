@@ -43,8 +43,7 @@ willyweather-forecast-home-assistant/
 │   └── workflows/               # Hassfest, HACS validation, release
 ├── README.md
 ├── CHANGELOG.md
-├── hacs.json                    # HACS metadata
-└── info.md                      # Shown inside HACS
+└── hacs.json                    # HACS metadata
 ```
 
 ## Minimum Home Assistant Version

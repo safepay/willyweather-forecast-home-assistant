@@ -32,18 +32,15 @@ This differs from the BoM integration by providing separate binary sensors for w
 
 ## Installation
 
-### HACS (Recommended)
+### Home Assistant Marketplace (Recommended)
 
-This integration is not in the HACS default store yet, so it has to be added as a
-custom repository first. That is a one-off step — updates arrive through HACS as
-normal afterwards.
+This integration is not in the catalogue, so add it as a custom repository:
 
-1. In HACS, open the **⋮** menu (top right) → **Custom repositories**
-2. Add `https://github.com/safepay/willyweather-forecast-home-assistant` with type **Integration**
-3. Search for "WillyWeather" in HACS and click **Download**
-4. Restart Home Assistant
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=safepay&repository=willyweather-forecast-home-assistant&category=integration)
+1. Go to **Settings** → **Marketplace**
+2. In the top-right corner, select **Add from link**
+3. Under **GitHub link**, enter `safepay/willyweather-forecast-home-assistant` and select **Add** (the first custom repository prompts you to connect a GitHub account)
+4. Open the WillyWeather entry and select **Install**
+5. Restart Home Assistant if prompted
 
 ### Manual Installation
 
@@ -104,7 +101,7 @@ When enabled, the integration creates individual sensors for each forecast day (
 
 **Optimized for Platinum Weather Card:**
 
-The default sensor selection is optimized for the popular [Platinum Weather Card](https://github.com/Makin-Things/platinum-weather-card):
+The default sensor selection is optimized for the popular [Platinum Weather Card Plus Charts](https://github.com/rudizl/platinum-weather-card-plus-charts):
 - Icon
 - Short Forecast (precis text)
 - Min Temperature / Max Temperature
