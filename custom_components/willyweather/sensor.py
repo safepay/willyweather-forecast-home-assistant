@@ -29,7 +29,9 @@ from .const import (
     CONF_STATION_NAME,
     DEFAULT_SENSOR_PREFIX,
     DOMAIN,
+    FORECAST_SENSOR_REQUIRES,
     FORECAST_SENSOR_TYPES,
+    FORECAST_WIND_SENSOR_KEYS,
     MANUFACTURER,
     MODEL_FORECAST_SENSORS,
     MODEL_SENSORS,
@@ -46,6 +48,14 @@ from .coordinator import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _peak_wind(entries: list[dict]) -> dict | None:
+    """Return the wind entry with the highest speed (the day's peak)."""
+    candidates = [e for e in entries if e.get("speed") is not None]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda e: e["speed"])
 
 
 async def async_setup_entry(
@@ -159,6 +169,10 @@ async def async_setup_entry(
         for day in forecast_days:
             for condition in monitored_conditions:
                 if condition in FORECAST_SENSOR_TYPES:
+                    # Skip sensors whose optional forecast was not fetched.
+                    req = FORECAST_SENSOR_REQUIRES.get(condition)
+                    if req and not entry.options.get(req[0], req[1]):
+                        continue
                     # UV forecast data only provides 4 days (0-3), skip UV sensors beyond day 3
                     if condition in ["uv_index", "uv_alert"] and day > 3:
                         _LOGGER.debug(
@@ -1104,6 +1118,17 @@ class WillyWeatherForecastSensor(CoordinatorEntity, SensorEntity):
                     len(sunrisesunset_data)
                 )
 
+        elif self._sensor_type in FORECAST_WIND_SENSOR_KEYS:
+            wind_data = forecasts.get("wind", {}).get("days", [])
+            if self._forecast_day < len(wind_data):
+                return wind_data[self._forecast_day]
+            else:
+                _LOGGER.warning(
+                    "No wind data for day %s (available days: %s)",
+                    self._forecast_day,
+                    len(wind_data)
+                )
+
         return None
 
     def _extract_value(self, day_data: dict) -> Any:
@@ -1232,6 +1257,15 @@ class WillyWeatherForecastSensor(CoordinatorEntity, SensorEntity):
                 )
             else:
                 _LOGGER.warning("sunset: No entries found in day_data. Keys: %s", list(day_data.keys()))
+
+        elif self._sensor_type in FORECAST_WIND_SENSOR_KEYS:
+            # Wind is sub-daily; report the day's peak as the daily value.
+            peak = _peak_wind(day_data.get("entries", []))
+            if peak is None:
+                return None
+            if self._sensor_type == "wind_speed":
+                return peak.get("speed")
+            return peak.get("direction")
 
         return None
 
