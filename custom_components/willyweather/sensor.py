@@ -22,7 +22,6 @@ from .const import (
     CONF_INCLUDE_OBSERVATIONAL,
     CONF_INCLUDE_UV,
     CONF_INCLUDE_TIDES,
-    CONF_INCLUDE_WIND,
     CONF_INCLUDE_SWELL,
     CONF_SENSOR_PREFIX,
     CONF_STATION_ID,
@@ -40,7 +39,6 @@ from .const import (
     SWELL_SENSOR_TYPES,
     TIDES_SENSOR_TYPES,
     UV_SENSOR_TYPES,
-    WIND_FORECAST_TYPES,
 )
 from .coordinator import (
     WillyWeatherConfigEntry,
@@ -118,19 +116,6 @@ async def async_setup_entry(
         for sensor_type in UV_SENSOR_TYPES:
             entities.append(
                 WillyWeatherUVSensor(
-                    coordinator,
-                    station_id,
-                    station_name,
-                    sensor_type,
-                    sensor_prefix,
-                )
-            )
-
-    # Add wind forecast sensors if enabled
-    if entry.options.get(CONF_INCLUDE_WIND, True):
-        for sensor_type in WIND_FORECAST_TYPES:
-            entities.append(
-                WillyWeatherWindForecastSensor(
                     coordinator,
                     station_id,
                     station_name,
@@ -721,102 +706,6 @@ class WillyWeatherUVSensor(CoordinatorEntity, SensorEntity):
 
         except (KeyError, IndexError, TypeError) as err:
             _LOGGER.debug("Error getting UV value for %s: %s", self._sensor_type, err)
-            return None
-
-        return None
-
-
-class WillyWeatherWindForecastSensor(CoordinatorEntity, SensorEntity):
-    """Implementation of a WillyWeather wind forecast sensor."""
-
-    _attr_attribution = ATTRIBUTION
-
-    def __init__(
-        self,
-        coordinator: WillyWeatherDataUpdateCoordinator,
-        station_id: str,
-        station_name: str,
-        sensor_type: str,
-        sensor_prefix: str = DEFAULT_SENSOR_PREFIX,
-    ) -> None:
-        """Initialize the sensor."""
-        super().__init__(coordinator)
-        self._sensor_type = sensor_type
-        self._station_id = station_id
-        self._station_name = station_name
-        self._sensor_prefix = sensor_prefix
-
-        sensor_info = WIND_FORECAST_TYPES[sensor_type]
-        label = sensor_info['name']
-        self._attr_name = f"{station_name} {label}"
-        self.entity_id = f"sensor.{slugify(f'{sensor_prefix} {label}' if sensor_prefix else label)}"
-        self._attr_unique_id = f"{station_id}_{sensor_type}"
-        self._attr_native_unit_of_measurement = sensor_info.get("unit")
-        self._attr_icon = sensor_info["icon"]
-        self._attr_device_class = sensor_info.get("device_class")
-
-        self._attr_device_info = DeviceInfo(
-            entry_type=DeviceEntryType.SERVICE,
-            identifiers={(DOMAIN, f"{station_id}_sensors")},
-            manufacturer=MANUFACTURER,
-            model=MODEL_SENSORS,
-            name=f"{station_name} Sensors",
-            via_device=(DOMAIN, station_id),
-            )
-
-    @property
-    def native_value(self) -> Any:
-        """Return the state of the sensor."""
-        if not self.coordinator.data:
-            return None
-
-        try:
-            forecasts = self.coordinator.data.get("forecast", {}).get("forecasts", {})
-            wind_days = forecasts.get("wind", {}).get("days", [])
-
-            if not wind_days or not wind_days[0].get("entries"):
-                return None
-
-            entries = wind_days[0]["entries"]
-
-            # Get current time and floor to the hour
-            now = dt_util.now()
-            current_hour = now.replace(minute=0, second=0, microsecond=0)
-
-            # Find the entry matching the current hour
-            current_entry = None
-
-            for entry in entries:
-                entry_time_str = entry.get("dateTime")
-                if not entry_time_str:
-                    continue
-
-                entry_time = dt_util.parse_datetime(entry_time_str)
-                if not entry_time:
-                    continue
-
-                # Ensure entry_time has timezone info
-                if entry_time.tzinfo is None:
-                    tz = dt_util.get_time_zone(self.coordinator.hass.config.time_zone)
-                    if tz:
-                        entry_time = entry_time.replace(tzinfo=tz)
-
-                # Check if this entry matches the current hour
-                if entry_time.replace(minute=0, second=0, microsecond=0) == current_hour:
-                    current_entry = entry
-                    break
-
-            if not current_entry:
-                # Fallback to first entry if no match found
-                current_entry = entries[0]
-
-            if self._sensor_type == "wind_speed_forecast":
-                return current_entry.get("speed")
-            elif self._sensor_type == "wind_direction_forecast":
-                return current_entry.get("direction")
-
-        except (KeyError, IndexError, TypeError) as err:
-            _LOGGER.debug("Error getting wind forecast value for %s: %s", self._sensor_type, err)
             return None
 
         return None

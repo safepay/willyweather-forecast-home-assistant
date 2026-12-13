@@ -353,21 +353,6 @@ UV_SENSOR_TYPES: Final = {
     },
 }
 
-# Wind forecast sensor types (if wind enabled)
-WIND_FORECAST_TYPES: Final = {
-    "wind_speed_forecast": {
-        "name": "Wind Speed Forecast",
-        "unit": UnitOfSpeed.KILOMETERS_PER_HOUR,
-        "icon": "mdi:weather-windy",
-        "device_class": SensorDeviceClass.WIND_SPEED,
-    },
-    "wind_direction_forecast": {
-        "name": "Wind Direction Forecast",
-        "unit": "°",
-        "icon": "mdi:compass",
-    },
-}
-
 # Warning binary sensor types (created when enabled)
 WARNING_BINARY_SENSOR_TYPES: Final = {
     "storm_warning": {
