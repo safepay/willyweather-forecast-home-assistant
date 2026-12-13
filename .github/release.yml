@@ -1,0 +1,13 @@
+# Shapes the notes that `gh release create --generate-notes` produces (see the
+# Release workflow and RELEASING.md). A merged PR labelled `breaking-change` is
+# grouped under its own heading at the top so breaking changes stand out;
+# everything else keeps the usual flat list. Categories are matched in order, so
+# the breaking one must come before the "*" catch-all.
+changelog:
+  categories:
+    - title: ⚠️ Breaking changes
+      labels:
+        - breaking-change
+    - title: What's changed
+      labels:
+        - "*"
