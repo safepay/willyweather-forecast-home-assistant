@@ -5,6 +5,15 @@ All notable changes to the WillyWeather Home Assistant integration will be docum
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+- **BREAKING**: The current-hour wind forecast sensors have been removed
+  - `sensor.{prefix}_wind_speed_forecast` and `sensor.{prefix}_wind_direction_forecast` no longer exist
+  - They reported the current hour's value, duplicating the observational Wind Speed / Wind Direction sensors — use those for current wind
+  - For a genuine forecast, enable the new per-day Wind Speed / Wind Direction forecast sensors (Include wind + forecast sensors)
+  - The retired entities are removed from the registry automatically on upgrade; update any dashboards or automations that referenced them
+
 ## [2.4.2] - 2026-08-01
 
 ### Fixed
